@@ -1,4 +1,4 @@
-# Loop patterns
+# `.loop` patterns
 
 A loop is only as good as its check. Rank the check before you pick a
 template. Strongest first:

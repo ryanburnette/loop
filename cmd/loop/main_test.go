@@ -117,6 +117,9 @@ func TestHelpListsAllSubcommands(t *testing.T) {
 		t.Fatalf("code=%d", code)
 	}
 	s := out.String()
+	if !strings.HasPrefix(s, ".loop "+version) {
+		t.Fatalf("unexpected help title:\n%s", s)
+	}
 	for _, want := range []string{"run", "status", "freeze", "frozen?", "init", "help", "version"} {
 		if !strings.Contains(s, want) {
 			t.Fatalf("help missing subcommand %q:\n%s", want, s)

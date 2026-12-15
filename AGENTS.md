@@ -7,7 +7,8 @@ behavior.
 
 ## What this is
 
-`loop` is a Go CLI that runs agentic loops with `pi`. The `.loop` directory holds the recipe
+`.loop` runs agentic loops with `pi`. Its Go executable is `loop`.
+The `.loop` directory holds the recipe
 (`loop.env` + `manifest` + `prompts/` + `gates/` + `hooks/`). The runner acts,
 checks, feeds back, and repeats until a stopping rule fires.
 
@@ -22,7 +23,8 @@ This is the rewrite of the POSIX `loop` in the sibling `../loop` repo.
 
 ## Invariants
 
-- Write the directory name as `.loop` and the CLI name as `loop`. Keep the slash in paths like `.loop/loop.env`.
+- Use `.loop` for the project name, display titles, and recipe directory.
+  Use `loop` for the executable, as in `loop run`.
 - Workroot is `git -C <recipe-dir> rev-parse --show-toplevel`. No external-workroot flag.
 - Default session policy is `none`. Shared sessions are opt-in and capped.
 - `fork` does not pass `pi --fork`. It cuts to a new empty session when context percent is known and at least `LOOP_FORK_PERCENT`.

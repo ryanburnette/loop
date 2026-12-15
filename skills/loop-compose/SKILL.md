@@ -1,13 +1,13 @@
 ---
 name: loop-compose
-description: Compose or modify a `.loop` directory so the `loop` CLI can run pi in an agentic loop. Use when the user wants to set up an automated write→check→repeat loop over a codebase — e.g. "make the tests pass", "have a second model review my changes", "hunt for bugs until done".
+description: Compose or modify a recipe for `.loop`, an agentic loop runner for pi. Use when the user wants to set up an automated write→check→repeat loop over a codebase — e.g. "make the tests pass", "have a second model review my changes", "hunt for bugs until done".
 ---
 
 # loop-compose
 
-You are composing a `.loop` recipe for the `loop` CLI (a Go binary on PATH,
-same shape as `git` or `pi`). `loop` runs pi in a write→check→feedback→repeat
-cycle until a stopping rule fires. Your job is to pick the right pattern and
+You are composing a recipe for `.loop`. Its executable, `loop`, must be on
+`PATH`. The runner calls `pi` in a write→check→feedback→repeat cycle until a
+stopping rule fires. Your job is to pick the right pattern and
 scaffold it, not to hand-write `loop.env` and prompt files from scratch.
 
 ## Inside `.loop`
@@ -43,7 +43,7 @@ you need interleaving (turn, gate, turn), a scorecard, or `system=`. A
 scorecard exists only when a manifest names it. The runner does not invent one
 from a filename.
 
-`loop` operates on `.loop` in the current directory. `loop run` with no
+The runner looks for `.loop` in the current directory. `loop run` with no
 arguments runs `.loop`. `loop run -C /path/to/project` runs the `.loop` in
 that project (you may also name `.loop` directly, e.g.
 `-C /path/to/project/.loop`). There is no upward search.
@@ -141,7 +141,7 @@ nothing measurable. That is the failure mode to refuse. See
 Once you know the pattern:
 
 1. `cd` into the project root (or plan to use `-C`). The project should be a git
-   repo — `loop` resolves the workroot as the containing git repo.
+   repo — `.loop` resolves the workroot as the containing git repo.
 2. Run `loop init <template>` (or `loop init` for `until-green`). It refuses to
    overwrite an existing `.loop`.
 3. Edit the scaffolded files for the actual task:

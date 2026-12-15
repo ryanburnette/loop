@@ -1,4 +1,4 @@
-// Command loop runs agentic loops with pi.
+// Command loop is the executable for .loop.
 package main
 
 import (
@@ -470,7 +470,7 @@ func gitTop(dir string) (string, error) {
 }
 
 func printUsage(w io.Writer) {
-	fmt.Fprintf(w, `loop %s — run agentic loops with pi
+	fmt.Fprintf(w, `.loop %s — run agentic loops with pi
 
 Usage:
   loop run [flags]              run .loop in the current directory
@@ -483,7 +483,7 @@ Usage:
   loop help
   loop version
 
-loop uses .loop in the current directory. Pass -C DIR to select a project
+The runner looks for .loop in the current directory. Pass -C DIR to select a project
 (.../proj) or its .loop directory (.../proj/.loop). The runner never searches
 parent directories.
 

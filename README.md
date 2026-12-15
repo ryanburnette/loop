@@ -1,8 +1,8 @@
 # `.loop`
 
-`loop` runs agentic loops with `pi`. You describe an outer loop — a prompt to
+`.loop` runs agentic loops with `pi`. You describe an outer loop — a prompt to
 act on, something objective to check the result against, a way to feed the
-result back — and `loop` repeats act → check → feedback until a stopping rule
+result back — and `.loop` repeats act → check → feedback until a stopping rule
 fires. It exists because a model working alone is an optimistic narrator of
 its own work: it reports success in the same voice whether or not it succeeded.
 The fix is not a smarter model; it is a check the model cannot talk around,
@@ -15,9 +15,9 @@ concepts the runner is built on, each with a concrete example you can run.
 
 ## Quickstart
 
-You need Go, and `pi` on your `PATH` — `loop` shells out to `pi`.
+You need Go and `pi` on your `PATH`.
 
-Install `loop`:
+Install the `loop` executable for `.loop` with Go.
 
 ```sh
 go install ./cmd/loop
@@ -385,7 +385,7 @@ writes to; v1 ships the file interface, not the UI.
 
 ## How to use it
 
-`loop` operates on `.loop` in the current directory, like `git` or `pi`. Use
+By default, the runner looks for `.loop` in the current directory. Use
 `-C DIR` to point to a project (`.../proj`) or directly to its `.loop` directory
 (`.../proj/.loop`). The runner never searches parent directories for `.loop`.
 Flags may appear before or after `-C`.

@@ -142,7 +142,7 @@ func (r *Renderer) Header(h Header) {
 	if h.Objective {
 		obj = "yes"
 	}
-	fmt.Fprintf(r.out, "%s  %s\n", r.style(r.bold, "loop"), time.Now().UTC().Format(time.RFC3339))
+	fmt.Fprintf(r.out, "%s  %s\n", r.style(r.bold, ".loop"), time.Now().UTC().Format(time.RFC3339))
 	fmt.Fprintf(r.out, "  %s        %s\n", r.style(r.dim, "id"), h.ID)
 	fmt.Fprintf(r.out, "  %s       %s\n", r.style(r.dim, "dir"), h.Dir)
 	fmt.Fprintf(r.out, "  %s  %s\n", r.style(r.dim, "workroot"), h.WorkRoot)

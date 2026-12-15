@@ -19,8 +19,10 @@ func TestHeaderPlain(t *testing.T) {
 		Objective: true,
 	})
 	s := buf.String()
+	if !strings.HasPrefix(s, ".loop ") {
+		t.Fatalf("unexpected run title:\n%s", s)
+	}
 	for _, want := range []string{
-		"loop",
 		"20260101T000000Z-1",
 		"/tmp/myloop",
 		"/tmp/repo",
