@@ -185,7 +185,7 @@ func loadStall(path string) (stallSnap, error) {
 }
 
 // dirtyWorktreePath is the first porcelain path setupBranch refuses.
-// Untracked files inside the loop dir are the recipe, not the user's work.
+// Untracked files inside the .loop directory are the recipe, not the user's work.
 // An empty path means the tree is clean enough to branch.
 func dirtyWorktreePath(workroot, loopDir string) (string, error) {
 	lines, err := gitPorcelain(workroot)
@@ -207,7 +207,7 @@ func dirtyWorktreePath(workroot, loopDir string) (string, error) {
 }
 
 // progressPorcelain is git status --porcelain minus untracked recipe paths.
-// .loop/ state changes every iteration; that is not progress. Ignored paths
+// .loop state changes every iteration; that is not progress. Ignored paths
 // are absent here unless git is asked to list them, which it is not.
 func progressPorcelain(workroot, loopDir string) (string, error) {
 	lines, err := gitPorcelain(workroot)

@@ -253,7 +253,7 @@ func TestStatusNoCurrentRunExits1(t *testing.T) {
 	// so the change is visible in review.
 	clearLoopEnv(t)
 	_, dir := newFixtureLoop(t, "myloop")
-	// A fresh fixture has a loop dir but no state/CURRENT_ID yet.
+	// A fresh fixture has a recipe directory but no state/CURRENT_ID yet.
 	var out, errb bytes.Buffer
 	code := mainErr([]string{"status", "-C", dir}, &out, &errb)
 	if code != 2 {
@@ -347,7 +347,7 @@ func TestStatusBadDashCExits2(t *testing.T) {
 	var out, errb bytes.Buffer
 	code := mainErr([]string{"status", "-C", missing}, &out, &errb)
 	if code != 2 {
-		t.Fatalf("status bad -C: code=%d want 2 (loop dir missing), stderr=%s", code, errb.String())
+		t.Fatalf("status bad -C: code=%d want 2 (recipe directory missing), stderr=%s", code, errb.String())
 	}
 	if !strings.Contains(errb.String(), "loop init") {
 		t.Fatalf("stderr should suggest loop init: %q", errb.String())

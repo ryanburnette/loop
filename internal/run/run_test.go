@@ -162,13 +162,13 @@ func TestHandoffReadsGoalFromLoopDir(t *testing.T) {
 	}
 	s := string(b)
 	if !strings.Contains(s, "fix the csv loader") {
-		t.Fatalf("mend missing the loop dir's TODO.md goal:\n%s", s)
+		t.Fatalf("mend missing the recipe directory's TODO.md goal:\n%s", s)
 	}
 	if !strings.Contains(s, "do not edit tests") {
-		t.Fatalf("mend missing the loop dir's CONSTRAINTS.md:\n%s", s)
+		t.Fatalf("mend missing the recipe directory's CONSTRAINTS.md:\n%s", s)
 	}
 	if strings.Contains(s, "stale root goal") {
-		t.Fatalf("mend picked up a TODO.md outside the loop dir:\n%s", s)
+		t.Fatalf("mend picked up a TODO.md outside the recipe directory:\n%s", s)
 	}
 	stubs, err := filepath.Glob(filepath.Join(dst, "state", "*", "handoff.md"))
 	if err != nil || len(stubs) == 0 {
@@ -182,7 +182,7 @@ func TestHandoffReadsGoalFromLoopDir(t *testing.T) {
 		t.Fatalf("handoff is not the stub:\n%s", stub)
 	}
 	if strings.Contains(string(stub), "stale root goal") {
-		t.Fatalf("handoff stub picked up a TODO.md outside the loop dir:\n%s", stub)
+		t.Fatalf("handoff stub picked up a TODO.md outside the recipe directory:\n%s", stub)
 	}
 }
 

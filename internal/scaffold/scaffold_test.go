@@ -99,7 +99,7 @@ func TestScaffoldedLoopDirIsInvisibleToGit(t *testing.T) {
 		t.Fatal(err)
 	}
 	if strings.TrimSpace(string(out)) != "" {
-		t.Fatalf("a scaffolded .loop/ must leave the tree clean, git reported:\n%s", out)
+		t.Fatalf("a scaffolded .loop must leave the tree clean, git reported:\n%s", out)
 	}
 
 	// The recipe is hidden, not missing.

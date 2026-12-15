@@ -1,23 +1,23 @@
 ---
 name: loop-compose
-description: Compose or modify a .loop/ directory so the `loop` CLI can run pi in an agentic loop. Use when the user wants to set up an automated write→check→repeat loop over a codebase — e.g. "make the tests pass", "have a second model review my changes", "hunt for bugs until done".
+description: Compose or modify a `.loop` directory so the `loop` CLI can run pi in an agentic loop. Use when the user wants to set up an automated write→check→repeat loop over a codebase — e.g. "make the tests pass", "have a second model review my changes", "hunt for bugs until done".
 ---
 
 # loop-compose
 
-You are composing a `.loop/` recipe for the `loop` CLI (a Go binary on PATH,
+You are composing a `.loop` recipe for the `loop` CLI (a Go binary on PATH,
 same shape as `git` or `pi`). `loop` runs pi in a write→check→feedback→repeat
 cycle until a stopping rule fires. Your job is to pick the right pattern and
 scaffold it, not to hand-write `loop.env` and prompt files from scratch.
 
-## What a .loop/ directory is
+## Inside `.loop`
 
 Everything needed to set up a loop lives in one directory. `loop init` writes
 `.loop/.gitignore` containing `*`, so the recipe hides itself. Call `loop`
 from your PATH.
 
 ```
-.loop/
+.loop
   loop.env            # KEY=VALUE config (never sourced as a shell script)
   manifest            # OPTIONAL — omit it to derive steps from file names
   TODO.md             # the goal; first non-heading line is copied into mend.md
@@ -43,9 +43,9 @@ you need interleaving (turn, gate, turn), a scorecard, or `system=`. A
 scorecard exists only when a manifest names it. The runner does not invent one
 from a filename.
 
-`loop` operates on `.loop/` in the current directory. `loop run` with no
-arguments runs `.loop/`. `loop run -C /path/to/project` runs the `.loop/` in
-that project (you may also name the loop dir directly, e.g.
+`loop` operates on `.loop` in the current directory. `loop run` with no
+arguments runs `.loop`. `loop run -C /path/to/project` runs the `.loop` in
+that project (you may also name `.loop` directly, e.g.
 `-C /path/to/project/.loop`). There is no upward search.
 
 ## Before you scaffold: ask the user these questions
@@ -143,7 +143,7 @@ Once you know the pattern:
 1. `cd` into the project root (or plan to use `-C`). The project should be a git
    repo — `loop` resolves the workroot as the containing git repo.
 2. Run `loop init <template>` (or `loop init` for `until-green`). It refuses to
-   overwrite an existing `.loop/`.
+   overwrite an existing `.loop`.
 3. Edit the scaffolded files for the actual task:
    - `.loop/loop.env`: set `LOOP_TEST_CMD` to the real check command; uncomment
      and set `LOOP_<ROLE>_MODEL` for each role the template uses. Set
@@ -167,7 +167,7 @@ Once you know the pattern:
      anyway, and a model inside the gate is not a check.
 4. Nothing to do about gitignoring: `loop init` writes `.loop/.gitignore`
    containing `*`, so the recipe hides itself. Git reads a `.gitignore` even
-   when that file is itself ignored, which means `.loop/` never shows up in
+   when that file is itself ignored, which means `.loop` never shows up in
    `git status` and the project's own `.gitignore` stays untouched. A loop
    recipe is personal automation — the model pins, the caps, the prompt
    wording are yours, not the project's — and this keeps it that way by
@@ -183,8 +183,8 @@ Once you know the pattern:
    has to be in the manifest or nothing enforces the hashes.
 5. Fill in `.loop/TODO.md` with the one-sentence goal (the first non-heading
    line is what the mend uses), plus whatever detail the model would otherwise
-   have to guess. `loop init` scaffolds a stub. It sits inside `.loop/` with
-   the rest of the recipe, so gitignoring `.loop/` keeps today's objective out
+   have to guess. `loop init` scaffolds a stub. It sits inside `.loop` with
+   the rest of the recipe, so gitignoring `.loop` keeps today's objective out
    of a shared repo along with everything else.
 
 ## Tell the user how to run it
@@ -193,7 +193,7 @@ Give the exact command and the page to open when they come back. From the
 project root:
 
 ```
-loop run                 # runs .loop/ in the current directory
+loop run                 # runs .loop in the current directory
 ```
 
 or from elsewhere:

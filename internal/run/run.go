@@ -41,7 +41,7 @@ import (
 type Options struct {
 	Dir      string
 	Workroot string // override the workroot (used by one-shot, whose dir is in temp)
-	OneShot  bool   // true when Dir is a throwaway scratch loop dir (print absolute state path, keep it)
+	OneShot  bool   // true when Dir is a throwaway scratch recipe directory (print absolute state path, keep it)
 	Pi       string
 	Quiet    bool
 	Verbose  bool
@@ -80,7 +80,7 @@ func Run(opts Options) (int, error) {
 		return 2, err
 	}
 	if st, err := os.Stat(loopDir); err != nil || !st.IsDir() {
-		return 2, fmt.Errorf("loop dir %s: %w", opts.Dir, err)
+		return 2, fmt.Errorf(".loop directory %s: %w", opts.Dir, err)
 	}
 
 	var workroot string
@@ -252,8 +252,8 @@ func Run(opts Options) (int, error) {
 	}
 
 	// stateDisplay is what the final result line prints as the run's state
-	// location. For a normal loop it is relative to the loop dir (state/<id>);
-	// for a one-shot run the loop dir is a throwaway temp dir, so the relative
+	// location. For a normal loop it is relative to the .loop directory (state/<id>);
+	// for a one-shot run the recipe directory is a throwaway temp dir, so the relative
 	// path is useless and we print the absolute state dir instead.
 	stateDisplay := relState(loopDir, stateDir)
 	if opts.OneShot {
@@ -1096,7 +1096,7 @@ type judgeTurn struct {
 }
 
 // prepareJudge parses the card, writes the ask file under state/, and hashes
-// the loop directory. A card that will not parse is unreadable: required fails
+// the .loop directory. A card that will not parse is unreadable: required fails
 // the iteration, soft is logged and the turn is skipped. cont is false when
 // the caller should return tr without starting pi.
 func (rr *runner) prepareJudge(step manifest.Step, iter int, t0 time.Time) (judgeTurn, turnResult, bool) {
@@ -1262,7 +1262,7 @@ func capPrompt(s string) string {
 	return s
 }
 
-// hashRecipe digests regular files under the loop directory except state/.
+// hashRecipe digests regular files under the .loop directory except state/.
 // git status is the wrong check: .loop/.gitignore is *, so a judge can edit
 // a gate script and the diffstat stays empty.
 func hashRecipe(loopDir string) (string, error) {
@@ -1455,13 +1455,13 @@ func gitCurrentBranch(workroot string) (string, error) {
 func setupBranch(workroot, base, id, loopDir string) error {
 	// Refuse a dirty tree, but tolerate untracked files that are part of the
 	// loop's own recipe rather than the user's work-in-progress: everything
-	// under the loop dir (.loop/ — loop.env, manifest, TODO.md, prompts/,
+	// under the .loop directory (loop.env, manifest, TODO.md, prompts/,
 	// gates/, gitignored state/). Without this, `loop init && loop run` (the
 	// documented first-run flow, with LOOP_BRANCH=1 by default) could never
-	// start, because init leaves .loop/ untracked. A gitignored .loop/ never
+	// start, because init leaves .loop untracked. A gitignored .loop never
 	// shows up here at all; this is the fallback for when it is committed or
 	// merely untracked. Modified tracked files and untracked files outside the
-	// loop dir still refuse. Stall uses the same tolerance so .loop/ is not
+	// .loop directory still refuse. Stall uses the same tolerance so .loop is not
 	// progress.
 	if path, err := dirtyWorktreePath(workroot, loopDir); err != nil {
 		return err
@@ -1649,7 +1649,7 @@ func buildEnv(cfg config.Config, id, loopDir, workroot, stateDir, branch string,
 }
 
 // goalFile is the operator-written statement of what this loop is for. It
-// lives in the loop dir, next to loop.env and the prompts: everything needed
+// lives in the .loop directory, next to loop.env and the prompts: everything needed
 // to set up a loop is in one directory, and that directory is scratch.
 const goalFile = "TODO.md"
 
@@ -1683,7 +1683,7 @@ func loadGoal(loopDir, context string) string {
 
 // loadConstraints returns <loopDir>/CONSTRAINTS.md, the standing rules copied
 // into every mend. Like the goal file, it is part of the recipe and so
-// lives in the loop dir.
+// lives in the .loop directory.
 func loadConstraints(loopDir string) string {
 	b, err := os.ReadFile(filepath.Join(loopDir, "CONSTRAINTS.md"))
 	if err != nil {

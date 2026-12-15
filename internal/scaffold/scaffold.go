@@ -36,7 +36,7 @@ func DefaultOr(name string) string {
 }
 
 // topDir returns the first path component of p (the top-level directory under
-// the loop dir). For "gates/tests.sh" it returns "gates"; for "loop.env" it
+// the .loop directory). For "gates/tests.sh" it returns "gates"; for "loop.env" it
 // returns "loop.env".
 func topDir(p string) string {
 	if i := strings.IndexByte(p, '/'); i >= 0 {
@@ -63,7 +63,7 @@ func Names() []string {
 // If name is empty, the default template is used.
 func Scaffold(dir, name string) error {
 	if dir == "" {
-		return fmt.Errorf("loop directory path is empty")
+		return fmt.Errorf(".loop directory path is empty")
 	}
 	if name == "" {
 		name = Default
@@ -73,7 +73,7 @@ func Scaffold(dir, name string) error {
 		return fmt.Errorf("unknown template %q (available: %v)", name, Names())
 	}
 	if _, err := os.Stat(dir); err == nil {
-		return fmt.Errorf("loop directory already exists: %s (refusing to overwrite; remove it first)", dir)
+		return fmt.Errorf(".loop directory already exists: %s (refusing to overwrite; remove it first)", dir)
 	} else if !os.IsNotExist(err) {
 		return fmt.Errorf("stat %s: %w", dir, err)
 	}
@@ -105,14 +105,14 @@ func Scaffold(dir, name string) error {
 	}
 	// Write a .gitignore that hides the whole recipe, not just state/. Git
 	// reads a .gitignore even when that file is itself ignored, so `*` makes
-	// the loop dir vanish from `git status` with no edit to the project's own
+	// the .loop directory vanish from `git status` with no edit to the project's own
 	// .gitignore — everything about a loop, including the fact that it is not
 	// part of the project, stays inside the one directory.
 	//
 	// Ignoring only state/ left the dir untracked-but-visible, which is the
 	// state that trips a clean-tree check: `loop run` tolerates its own recipe
-	// dir, but a one-shot run (whose loop dir lives in temp) has no way to know
-	// that a stray .loop/ is not the user's work in progress.
+	// dir, but a one-shot run (whose recipe lives in temp) has no way to know
+	// that a stray .loop is not the user's work in progress.
 	//
 	// To share a recipe with a team instead, replace this file's contents or
 	// `git add -f` the directory.

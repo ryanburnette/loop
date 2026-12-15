@@ -9,9 +9,9 @@ import (
 	"testing"
 )
 
-// scratchLoop builds a git repo containing a loop dir with the given manifest
+// scratchLoop builds a git repo containing a recipe directory with the given manifest
 // and files, and returns (workroot, loopDir). files maps a path relative to
-// the loop dir to its content; anything under gates/ or hooks/ is made
+// the recipe directory to its content; anything under gates/ or hooks/ is made
 // executable. loop.env gets MaxIter/session/branch defaults unless supplied.
 func scratchLoop(t *testing.T, manifest string, files map[string]string) (string, string) {
 	t.Helper()
@@ -287,8 +287,8 @@ func gitOut(t *testing.T, dir string, args ...string) string {
 	return strings.TrimSpace(string(out))
 }
 
-// A one-shot run builds its recipe in a temp dir, so the loop dir contributes
-// nothing to the dirty-tree tolerance. An untracked .loop/ left in the project
+// A one-shot run builds its recipe in a temp dir, so the recipe directory contributes
+// nothing to the dirty-tree tolerance. An untracked .loop left in the project
 // by a previous `loop init` must still not block it — the run does not even
 // use that directory.
 func TestOneShotNotBlockedByUntrackedLoopDir(t *testing.T) {
@@ -299,7 +299,7 @@ func TestOneShotNotBlockedByUntrackedLoopDir(t *testing.T) {
 	}
 	gitInit(t, root)
 
-	// A .loop/ the project never gitignored, as `loop init` used to leave it.
+	// A .loop the project never gitignored, as `loop init` used to leave it.
 	if err := os.MkdirAll(filepath.Join(root, ".loop", "prompts"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -325,7 +325,7 @@ func TestOneShotNotBlockedByUntrackedLoopDir(t *testing.T) {
 
 	code, err := Run(Options{Dir: scratch, Workroot: root, OneShot: true, Pi: fakePi(t), Quiet: true})
 	if err != nil {
-		t.Fatalf("an untracked .loop/ must not block a one-shot: %v", err)
+		t.Fatalf("an untracked .loop must not block a one-shot: %v", err)
 	}
 	if code != 0 {
 		t.Fatalf("exit %d want 0", code)
@@ -346,7 +346,7 @@ func TestUntrackedWorkOutsideRecipeStillRefuses(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := Run(Options{Dir: loopDir, Pi: fakePi(t), Quiet: true}); err == nil {
-		t.Fatal("untracked work outside the loop dir must still refuse")
+		t.Fatal("untracked work outside the recipe directory must still refuse")
 	}
 }
 

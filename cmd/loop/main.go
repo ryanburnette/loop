@@ -53,7 +53,7 @@ func mainErr(args []string, stdout, stderr io.Writer) int {
 	}
 }
 
-// resolveLoopDir computes the loop directory from -C (or cwd/.loop by default)
+// resolveLoopDir computes the .loop directory from -C (or cwd/.loop by default)
 // without existence checks. Used by `init`, whose -C names the directory to
 // create.
 func resolveLoopDir(cFlag string) (string, error) {
@@ -64,12 +64,8 @@ func resolveLoopDir(cFlag string) (string, error) {
 	return loopdir.Resolve(cwd, cFlag)
 }
 
-// resolveExistingLoopDir resolves the loop directory for commands that operate
-// on an existing loop (run/status/freeze). -C may name either the loop dir
-// itself (.../proj/.loop) or the project directory that contains it
-// (.../proj); in the latter case <dir>/.loop is used when it is a loop dir.
-// The default (no -C) already resolves to cwd/.loop, so it is left alone.
-// There is no upward search.
+// resolveExistingLoopDir accepts a recipe directory or its parent via -C.
+// Without -C it checks only cwd/.loop.
 func resolveExistingLoopDir(cFlag string) (string, error) {
 	dir, err := resolveLoopDir(cFlag)
 	if err != nil {
@@ -88,7 +84,7 @@ func cmdRun(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 
 	var (
-		cFlag   = fs.String("C", "", "project or loop directory (default: ./.loop)")
+		cFlag   = fs.String("C", "", "project or .loop directory (default: .loop)")
 		maxIter = fs.Int("max-iter", 0, "override LOOP_MAX_ITER")
 		session = fs.String("session", "", "none|shared|fork")
 		branch  = fs.Bool("branch", false, "create loop/<id> branch")
@@ -122,13 +118,8 @@ func cmdRun(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 
-	// One-shot: --prompt/--gate build a scratch loop dir in a temp directory
-	// so the user's workroot is never dirtied by the recipe or the run state.
-	// The workroot is the git repo containing the -C target (or the cwd); -C
-	// is honored as the project to run against, never silently dropped. The
-	// scratch dir is removed when the process exits. One-shot wins over an
-	// existing .loop/ because the user named explicit files; the flags are
-	// never silently dropped.
+	// One-shot flags take precedence over .loop. Keep the recipe and state
+	// in a temporary directory and use -C or cwd to find the workroot.
 	var oneShotWorkroot string
 	if *prompt != "" || *gate != "" {
 		cwd, err := os.Getwd()
@@ -232,7 +223,7 @@ func cmdRun(args []string, stdout, stderr io.Writer) int {
 func cmdStatus(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("status", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	cFlag := fs.String("C", "", "project or loop directory (default: ./.loop)")
+	cFlag := fs.String("C", "", "project or .loop directory (default: .loop)")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -314,7 +305,7 @@ func statusExit(meta string) int {
 func cmdFreeze(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("freeze", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	cFlag := fs.String("C", "", "project or loop directory (default: ./.loop)")
+	cFlag := fs.String("C", "", "project or .loop directory (default: .loop)")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -382,7 +373,7 @@ func cmdFrozen(stdout, stderr io.Writer) int {
 func cmdInit(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("init", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	cFlag := fs.String("C", "", "loop directory to create (default: ./.loop)")
+	cFlag := fs.String("C", "", "project or .loop directory (default: .loop)")
 	rest, err := parseInterSpersed(fs, args)
 	if err != nil {
 		return 2
@@ -400,12 +391,7 @@ func cmdInit(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "loop: %v\n", err)
 		return 2
 	}
-	// -C DIR may name the loop dir itself (e.g. .../proj/.loop) or the
-	// project dir that contains it (e.g. .../proj). In the second case
-	// scaffold DIR/.loop; only when DIR is already the loop dir path do we
-	// scaffold DIR directly. The discriminator is the .loop basename
-	// convention: a path ending in .loop is the loop dir, anything else is a
-	// project dir.
+	// Accept either the project directory or .loop itself.
 	if filepath.Base(dir) != loopdir.DefaultDir {
 		dir = filepath.Join(dir, loopdir.DefaultDir)
 	}
@@ -487,25 +473,24 @@ func printUsage(w io.Writer) {
 	fmt.Fprintf(w, `loop %s — run agentic loops with pi
 
 Usage:
-  loop run [flags]              run the .loop/ in the current directory
-  loop run -C DIR [flags]       run a specific loop directory
-  loop run --prompt F --gate C  one-shot, no .loop/ needed
+  loop run [flags]              run .loop in the current directory
+  loop run -C DIR [flags]       run a specific .loop directory
+  loop run --prompt F --gate C  one-shot, no .loop needed
   loop status [-C DIR]
   loop freeze [-C DIR]
   loop frozen?                  check a freeze snapshot (env-driven)
-  loop init [template] [-C DIR] scaffold .loop/
+  loop init [template] [-C DIR] scaffold .loop
   loop help
   loop version
 
-loop operates on .loop/ in the current directory. Use -C DIR to target a
-different project from elsewhere: DIR may be the loop dir itself (e.g.
-.../proj/.loop) or the project directory that contains .loop/ (e.g. .../proj);
-in the second case DIR/.loop is used. There is no upward search for .loop/.
+loop uses .loop in the current directory. Pass -C DIR to select a project
+(.../proj) or its .loop directory (.../proj/.loop). The runner never searches
+parent directories.
 
 Templates: until-green (default), double-check, two-model-critique, until-count
 
 Flags (run):
-  -C DIR               project or loop directory (default ./.loop)
+  -C DIR               project or .loop directory (default .loop)
   --max-iter N         override LOOP_MAX_ITER
   --session MODE       none|shared|fork (default none)
   --branch             create loop/<id> branch
@@ -516,7 +501,7 @@ Flags (run):
   --compact MODE       fail|warn|allow
   --pi PATH            pi binary
   --resume ID          resume a run
-  --prompt FILE        one-shot prompt file (no dir needed)
+  --prompt FILE        one-shot prompt file (no .loop needed)
   --gate CMD|PATH      one-shot gate command or script
   -v                   verbose
   -q                   quiet (one final line, including the return path)

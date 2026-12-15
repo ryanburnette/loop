@@ -8,8 +8,8 @@ its own work: it reports success in the same voice whether or not it succeeded.
 The fix is not a smarter model; it is a check the model cannot talk around,
 applied every iteration, with the result handed back in writing.
 
-A loop is a directory. Drop prompt files, a gate script, and a `loop.env` into
-`.loop/` at the project root and run `loop run`. The runner calls `pi`, runs
+Put prompt files, a gate script, and `loop.env` in `.loop`
+at the project root and run `loop run`. The runner calls `pi`, runs
 the gate, writes down what happened, and loops. This document teaches the
 concepts the runner is built on, each with a concrete example you can run.
 
@@ -28,7 +28,7 @@ stock install); put that directory on your `PATH`. To build into the tree
 instead: `go build -o ./bin/loop ./cmd/loop`.
 
 Symlink the `loop-compose` skill into `pi`'s user skills directory, so
-`pi` sessions can compose `.loop/` recipes:
+`pi` sessions can compose `.loop` recipes:
 
 ```sh
 mkdir -p ~/.agents/skills
@@ -62,7 +62,7 @@ does not merge.
 The smallest loop is `until-green`, and `loop init` scaffolds it:
 
 ```
-.loop/
+.loop
   loop.env                  # config
   TODO.md                   # the goal
   prompts/01-writer.md      # the act
@@ -83,7 +83,7 @@ name is the filename with its extension and a leading `NN-` prefix stripped
 (`01-writer.md` → `writer`).
 
 ```sh
-loop init                  # scaffolds until-green in ./.loop
+loop init                  # scaffolds until-green in .loop
 loop run                   # runs it
 ```
 
@@ -301,9 +301,9 @@ check, and the diff in writing. Settled lines are claims the runner committed.
 Facts win. The page you open when you come back is `return.md`, which
 `loop status` prints.
 
-`TODO.md` lives in `.loop/` with the rest of the recipe, and like the rest of
+`TODO.md` lives in `.loop` with the rest of the recipe, and like the rest of
 it, it is operator scratch — today's objective, your wording, your priorities.
-Gitignore `.loop/` and the whole setup goes with it. The runner reads the goal
+Gitignore `.loop` and the whole setup goes with it. The runner reads the goal
 off disk and never expects it to be tracked.
 
 ## Freeze / anti-cheat
@@ -340,10 +340,10 @@ original snapshot.
 
 `LOOP_BRANCH=1` keeps the loop off your working tree. The runner creates
 `loop/<id>` off `LOOP_BRANCH_BASE` (default `main`) and a safety
-`backup/loop-<id>` branch, and refuses a dirty tree. An untracked `.loop/` is
+`backup/loop-<id>` branch, and refuses a dirty tree. An untracked `.loop` is
 never what it refuses on — that is the recipe, not your work — and this holds
 for a one-shot too, whose own recipe lives in a temp directory but which still
-ignores a `.loop/` it finds in the project. Review the branch and merge, or
+ignores a `.loop` it finds in the project. Review the branch and merge, or
 throw it away. The loop proposes; you dispose.
 
 `until-green` and `two-model-critique` set `LOOP_BRANCH=1`. `double-check` and
@@ -385,17 +385,16 @@ writes to; v1 ships the file interface, not the UI.
 
 ## How to use it
 
-`loop` operates on `.loop/` in the current directory, like `git` or `pi`. Use
-`-C DIR` to target a different project from elsewhere: `DIR` may be the loop
-dir itself (`.../proj/.loop`) or the project directory that contains it
-(`.../proj`); in the second case `DIR/.loop` is used. There is no upward
-search for `.loop/`. Flags may appear before or after `-C`.
+`loop` operates on `.loop` in the current directory, like `git` or `pi`. Use
+`-C DIR` to point to a project (`.../proj`) or directly to its `.loop` directory
+(`.../proj/.loop`). The runner never searches parent directories for `.loop`.
+Flags may appear before or after `-C`.
 
 ```
-loop init [template] [-C DIR]  scaffold .loop/ (until-green is default)
-loop run [flags]              run .loop/ in the current directory
-loop run -C DIR [flags]       run a specific project's .loop/
-loop run --prompt F --gate C  one-shot, no .loop/ needed
+loop init [template] [-C DIR]  scaffold .loop (until-green is default)
+loop run [flags]              run .loop in the current directory
+loop run -C DIR [flags]       run a specific project's .loop
+loop run --prompt F --gate C  one-shot, no .loop needed
 loop status [-C DIR]          show the current run
 loop freeze [-C DIR]          snapshot frozen files for manual inspection
 loop frozen?                  check a freeze snapshot (env-driven)
@@ -406,7 +405,7 @@ loop version
 Run flags:
 
 ```
--C DIR               project or loop directory (default ./.loop)
+-C DIR               project or .loop directory (default .loop)
 --max-iter N         override LOOP_MAX_ITER
 --session MODE       none|shared|fork (default none)
 --branch             create loop/<id> branch (--branch=false overrides loop.env)
@@ -417,7 +416,7 @@ Run flags:
 --compact MODE       fail|warn|allow
 --pi PATH            pi binary
 --resume ID          resume a run
---prompt FILE        one-shot prompt file (no dir needed)
+--prompt FILE        one-shot prompt file (no .loop needed)
 --gate CMD|PATH      one-shot gate command or script
 -v                   verbose (stream assistant text)
 -q                   quiet (one final line, including the return path)
@@ -442,7 +441,7 @@ with `RESULT=done`. Do not read `SUCCESS` as the assurance label.
 `loop status` exit codes changed in 0.4.0. Both changes are deliberate; neither
 is the old behavior:
 
-- No current run now exits 2. It used to exit 1. A missing loop directory and
+- No current run now exits 2. It used to exit 1. A missing `.loop` directory and
   bad flags were already 2 and still are.
 - A finished run whose `RESULT` is `fail`, `stopped`, `stalled`, or `recipe`
   now exits 1. It used to exit 0 along with every other finished run.
@@ -464,7 +463,7 @@ loop run --resume 20260816T211458Z-58884
 ```
 
 Resume does not re-freeze: it compares against the snapshot taken when the run
-started. A one-shot `loop run --prompt F --gate C` builds a scratch loop dir
+started. A one-shot `loop run --prompt F --gate C` builds a scratch recipe
 in a temp directory so your workroot is never dirtied; the summary prints the
 absolute state path so you can inspect it afterward.
 

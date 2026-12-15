@@ -151,7 +151,7 @@ session. `allow` does not mean "keep reading the summary."
 `stop` (default) or `continue`. After iteration 2, if the iteration is not ok
 and the required-failure signature and the tree both match the previous
 iteration, the run stops with `result: stalled`. `continue` turns that off.
-The tree is `HEAD`, porcelain status (`.loop/` itself is not progress), and
+The tree is `HEAD`, porcelain status (`.loop` itself is not progress), and
 the hashes in `LOOP_STALL_PATHS`. A new commit changes `HEAD`, so it does not
 stall. The model can edit `stall.json`. Stall is a cost control. Freeze is
 the anti-cheat.

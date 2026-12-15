@@ -1,8 +1,8 @@
-// Package loopdir resolves the loop directory loop operates on.
+// Package loopdir resolves the .loop directory loop operates on.
 //
-// From v0.3, loop operates on .loop/ in the current directory by default.
+// From v0.3, loop operates on .loop in the current directory by default.
 // -C DIR is the explicit escape hatch (same convention as git -C). There is
-// no upward directory search: .loop/ must be in the directory loop is told
+// no upward directory search: .loop must be in the directory loop is told
 // to use.
 package loopdir
 
@@ -15,7 +15,7 @@ import (
 // DefaultDir is the loop recipe directory name.
 const DefaultDir = ".loop"
 
-// Resolve returns the loop directory to use. If explicit is non-empty it
+// Resolve returns the .loop directory to use. If explicit is non-empty it
 // wins (joined onto cwd if relative, passed through if absolute).
 // Otherwise cwd/.loop is used. Resolve does not check existence.
 func Resolve(cwd, explicit string) (string, error) {
@@ -28,7 +28,7 @@ func Resolve(cwd, explicit string) (string, error) {
 	return filepath.Join(cwd, explicit), nil
 }
 
-// Missing reports whether dir does not look like an initialized loop dir:
+// Missing reports whether dir does not look like an initialized .loop directory:
 // no loop.env, no manifest, and no non-empty prompts/ directory.
 func Missing(dir string) bool {
 	if _, err := os.Stat(filepath.Join(dir, "loop.env")); err == nil {
@@ -51,7 +51,7 @@ func Missing(dir string) bool {
 // "loop init" and names the directory it looked in.
 func MissingMessage(dir string) string {
 	return fmt.Sprintf(
-		"loop: %s is not a loop directory (no loop.env, manifest, or prompts/ found).\n"+
-			"  Run `loop init` to scaffold one, or use -C to point at an existing loop directory.",
+		"loop: %s is not a .loop directory (no loop.env, manifest, or prompts/ found).\n"+
+			"  Run `loop init` to scaffold one, or use -C to point at an existing .loop directory.",
 		dir)
 }

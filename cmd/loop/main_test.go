@@ -63,7 +63,7 @@ func gitInit(t *testing.T, dir string) {
 }
 
 // newFixtureLoop builds a throwaway git repo with a minimal manifest-mode
-// loop dir wired to fake-pi, at reldir (e.g. "myloop" or ".loop") under the
+// recipe directory wired to fake-pi, at reldir (e.g. "myloop" or ".loop") under the
 // repo root, and returns (repoRoot, loopDirAbsPath).
 func newFixtureLoop(t *testing.T, reldir string) (string, string) {
 	t.Helper()
@@ -174,7 +174,7 @@ func TestRunMissingLoopDirNamesItAndSuggestsInit(t *testing.T) {
 	var out, errb bytes.Buffer
 	code := mainErr([]string{"run", "-C", missing}, &out, &errb)
 	if code == 0 {
-		t.Fatal("missing loop dir should not succeed")
+		t.Fatal("missing recipe directory should not succeed")
 	}
 	if !strings.Contains(errb.String(), missing) {
 		t.Fatalf("stderr should name the missing path, got %q", errb.String())
@@ -227,7 +227,7 @@ func TestStatusMissingLoopDirMentionsInit(t *testing.T) {
 	var out, errb bytes.Buffer
 	code := mainErr([]string{"status", "-C", missing}, &out, &errb)
 	if code == 0 {
-		t.Fatal("missing loop dir should not succeed")
+		t.Fatal("missing recipe directory should not succeed")
 	}
 	if !strings.Contains(errb.String(), "loop init") {
 		t.Fatalf("stderr should suggest loop init, got %q", errb.String())
@@ -369,7 +369,7 @@ func TestInitRefusesToOverwriteExistingLoopDir(t *testing.T) {
 	errb.Reset()
 	code := mainErr([]string{"init"}, &out, &errb)
 	if code == 0 {
-		t.Fatal("second init should refuse to overwrite an existing .loop/")
+		t.Fatal("second init should refuse to overwrite an existing .loop")
 	}
 	b, err := os.ReadFile(marker)
 	if err != nil || !strings.Contains(string(b), "999") {
