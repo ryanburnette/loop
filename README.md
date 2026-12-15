@@ -1,4 +1,4 @@
-# loop
+# `.loop`
 
 `loop` runs agentic loops with `pi`. You describe an outer loop — a prompt to
 act on, something objective to check the result against, a way to feed the
